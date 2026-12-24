@@ -1,13 +1,18 @@
 {
   "name": "@gjj2828/dsh-chat-gpt",
-  "version": "1.0.0",
+  "version": "1.1.0",
+  "license": "MIT",
+  "author": "gjj2828",
   "private": true,
   "repository": { "type": "git", "url": "git+https://github.com/gjj2828/dsh-chat-gpt.git" },
-  "description": "A general chat preset for illustrated answers and document analysis on DSH Desktop for Windows.",
+  "homepage": "https://github.com/gjj2828/dsh-chat-gpt#readme",
+  "bugs": { "url": "https://github.com/gjj2828/dsh-chat-gpt/issues" },
+  "description": "A cross-platform chat preset for DeepSeek Harness with illustrated answers, web research, interactive visuals and document analysis.",
+  "keywords": ["deepseek-harness", "dsh", "dsh-plugin", "agent-preset", "ai-assistant", "genui", "image-search", "web-search", "document-analysis"],
   "scripts": { "test": "node test.cjs" },
   "devDependencies": { "js-yaml": "^4.1.0" },
   "engines": { "dsh": "^0.3.0-rc.3" },
   "dsh": { "bundle": { "patch": "./cordis.patch.yml" } },
   "exports": { "./locale/*.json": "./locale/*.json", "./icon": "./icon.svg" },
-  "files": ["cordis.patch.yml", "locale/*.json", "icon.svg", "README.md", "test.cjs"]
+  "files": ["cordis.patch.yml", "locale/*.json", "icon.svg", "README.md", "README.zh-CN.md", "LICENSE", "test.cjs"]
 }

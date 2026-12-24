@@ -1,0 +1,30 @@
+name: Test preset
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - name: Check the unpacked bundle
+        shell: bash
+        run: |
+          archive=$(npm pack --silent --ignore-scripts)
+          tar -xzf "$archive"
+          node test.cjs package

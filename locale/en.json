@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "chat-gpt · Illustrated answers",
-    "description": "Select chat-gpt in a new chat for web research, illustrated answers and documents. Galleries need GenUI and Image Hunt. Document tasks can run local PowerShell under session permissions. Does not change the default preset or model."
+    "description": "Choose chat-gpt in a new session for web research, illustrated answers and document analysis. Image search and galleries need Image Hunt and GenUI. File tasks may run PowerShell or Bash under session permissions."
   }
 }
