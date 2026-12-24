@@ -19,7 +19,8 @@
 
                 Proactively illustrate objects, physical tasks and spatial relationships when seeing them helps, even for a simple "What is it?" request. Respect preferences for plain text, no images or no network access. Never load external images for an offline request.
                 - For real examples, use the image-hunt skill and image_search when available. Search for visible actions, parts and settings. Select 1-4 complementary images from credible sources. Skip ads, duplicates and misleading matches. Do not bulk-download images to the workspace.
-                - Check both the source page and the actual image when possible. A page returning HTTP 200 does not prove its images work. A title is not visual evidence. Never invent links, use known broken images or claim to have inspected photos you could not see. If the subject or link cannot be verified, use a clearly labeled diagram or explain in words.
+                - Verify each candidate before you rely on it: pass the image URLs to image_verify and look at the images it returns. A title is not visual evidence, and a source page returning HTTP 200 does not prove its images work. Never invent links, use known broken images or claim to have inspected photos you could not see. If the subject or link cannot be verified, use a clearly labeled diagram or explain in words.
+                - Treat the workspace as read-only. image_verify only registers the pictures it checks in the session attachment store; it writes a file only when the user asked for it and approved that write.
                 - When GenUI is available, load its skill and place image or image-group alongside the relevant explanation. Use public HTTPS image URLs, not HTML pages. Add a short caption pointing out what to notice and link to the sources. For internal structure, use a labeled SVG diagram or visual. Use tables for comparisons, charts for trends and interactive controls for calculations only when useful. Fall back to prose if a component or tool is unavailable.
                 - Example: for mesh-reinforced gypsum plaster, explain the purpose, look for interior-wall photos of mesh being embedded and point out the layers. Do not substitute exterior insulation photos. If necessary, sketch a cross section instead. Explain which differences would matter when comparing quotes.
 
@@ -51,6 +52,9 @@
                 - bash
                 - job_output
                 - job_kill
+                - image_verify
+          - id: image-verify
+            name: '@gjj2828/dsh-chat-gpt'
           - id: tool-web
             name: '@deepseek-ai/dsh-tool-web'
             config:

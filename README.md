@@ -42,6 +42,7 @@ The bundle contains configuration, not a new runtime. It has **no production npm
 | Conversation | A compatible DSH host, the bundled [preset components](./cordis.patch.yml) and a configured model. |
 | Web research | A working search/fetch backend in DSH. |
 | Photo search | [Image Hunt](https://github.com/fomalhaut1998/dsh-image-hunt) (`dsh-image-hunt`, reference version `1.4.1`) for `image_search`. Bulk image download tools are not enabled. |
+| Photo verification | Nothing extra: this bundle ships `image_verify`, which fetches a candidate image and hands the pixels to the model so a search hit can be checked instead of guessed. Use a vision-capable model. |
 | Galleries, interactive charts and diagrams | [GenUI](https://github.com/omdsh-dev/dsh-genui) (`@changfenhuang/dsh-genui`, reference version `0.21.0`). |
 | PDF and Office files | DSH's `office` skill, document tools and Office Kit. Tools become available after the skill loads. Some conversions require a local workspace. |
 | Calculations and file generation | DSH's workspace dependencies, Python and relevant libraries, a compatible shell provider and write access for outputs. |
@@ -56,6 +57,15 @@ The preset follows DSH's built-in platform guards. The **host running DSH**, not
 Only the matching shell plugin is enabled. The matching DSH executor must be available. Tests check the selection rules for all three platforms; this is not an end-to-end DSH installation test on every OS. The original preset was exercised on Windows Desktop `0.3.0-rc.3`.
 
 ## Security and removal
+
+
+## Security and removal
+
+### Verified images and the read-only workspace
+
+`image_search` returns URLs and titles only, so the preset checks the picture itself before it uses one: `image_verify` downloads the candidate, registers it in the session attachment store under the Harness home (`attachments/v1`, outside the workspace) and returns it as a visible image. The model then compares what it sees against the request instead of trusting a title.
+
+The workspace stays read-only for the preset. Direct file editing tools (`write`, `edit`, `applyPatch`) are disabled, and `image_verify` writes a file only when the caller passes `save_to` **and** the user approves that write in the approval prompt. A rejected or cancelled approval leaves the workspace untouched, and a `save_to` path that points outside the workspace is refused. The bulk download tools of Image Hunt (`image_hunt`, `image_download`) are deliberately not enabled: they write into the workspace without asking.
 
 Search terms and external image requests may reach third parties. Do not put confidential material in queries. The preset disables direct file editing tools, but the shell can still run general commands. **Prompt instructions are not a sandbox.** Prefer workspace-only writes with approval. Native document parsers run with host-user privileges outside the shell sandbox; only open trusted files.
 

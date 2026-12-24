@@ -42,6 +42,7 @@
 | 基础对话 | 兼容的 DSH、宿主自带的[预设组件](./cordis.patch.yml)和已配置的模型。 |
 | 联网查证 | DSH 中可用的搜索与网页读取后端。 |
 | 搜索照片 | [Image Hunt](https://github.com/fomalhaut1998/dsh-image-hunt)（`dsh-image-hunt`，参考版本 `1.4.1`），提供 `image_search`。预设未启用批量下载工具。 |
+| 照片核验 | 无需额外插件：本包自带 `image_verify`，取回候选图片并把像素交给模型，用于核验搜索结果而不是凭标题猜测。需要支持视觉的模型。 |
 | 图集、交互式图表和示意图 | [GenUI](https://github.com/omdsh-dev/dsh-genui)（`@changfenhuang/dsh-genui`，参考版本 `0.21.0`）。 |
 | PDF 和 Office 文件 | DSH 的 `office` 技能、文档工具与 Office Kit。加载技能后才能使用对应工具，部分转换需要本地工作区。 |
 | 计算和生成文件 | DSH 的工作区依赖、Python 和相关库、可用的命令执行器，以及输出目录的写入权限。 |
@@ -54,6 +55,12 @@
 - macOS 和 Linux：`@deepseek-ai/dsh-tool-bash`（Bash），不需要安装 PowerShell。
 
 每次只启用与平台匹配的命令工具，宿主也必须提供对应执行器。测试会检查三种平台的选择规则，不等于已在所有系统上完成 DSH 安装和真实会话测试。原版预设的使用验证环境为 Windows Desktop `0.3.0-rc.3`。
+
+### 图片核验与只读工作区
+
+`image_search` 只返回链接和标题，所以预设会先看图再用：`image_verify` 取回候选图片，把它注册进会话附件库（Harness 主目录下的 `attachments/v1`，在工作区之外），并作为可见图片返回。模型据此对照需求描述看到的内容，而不是相信标题。
+
+预设的工作区保持只读：直接编辑文件的工具（`write`、`edit`、`applyPatch`）已禁用；`image_verify` 只有在调用方传入 `save_to` **且**用户在审批提示中批准写入时才会落盘。审批被拒绝或取消时工作区不受影响，`save_to` 指向工作区之外的路径会被拒绝。Image Hunt 的批量下载工具（`image_hunt`、`image_download`）刻意不启用：它们会不经询问直接写入工作区。
 
 ## 安全与卸载
 
