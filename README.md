@@ -6,6 +6,8 @@ A general-purpose chat preset for **DeepSeek Harness (DSH)**. Ask a question in 
 
 The preset is named `chat-gpt`. It uses the model you select in DSH. It does not provide a ChatGPT account, subscription, model or image generator, or change your default preset.
 
+This bundle ships two presets: `chat-gpt` (English instructions) and `chat-gpt-zh` (the original Chinese instructions), so you can switch between them and compare the illustration behaviour yourself.
+
 ## Install
 
 Use DSH with a configured model and Git access to GitHub. The declared DSH version range is `^0.3.0-rc.3`. No npm build is required.

@@ -19,12 +19,18 @@ assert.equal(pkg.engines.dsh, '^0.3.0-rc.3');
 const patch = yaml.load(read(pkg.dsh.bundle.patch), { schema });
 assert.equal(patch.length, 1);
 assert.deepEqual(Object.keys(patch[0]), ['insert']);
-assert.equal(patch[0].insert.length, 1);
+assert.equal(patch[0].insert.length, 2);
+assert.deepEqual(patch[0].insert.map(r => r.id), ['preset-chat-gpt', 'preset-chat-gpt-zh']);
 const row = patch[0].insert[0];
+const zhRow = patch[0].insert[1];
 assert.equal(row.id, 'preset-chat-gpt');
 assert.equal(row.name, '@deepseek-ai/dsh-agent-preset');
 assert.equal(row.config.id, 'chat-gpt');
 assert.equal(row.config.name, 'chat-gpt');
+assert.equal(zhRow.id, 'preset-chat-gpt-zh');
+assert.equal(zhRow.name, '@deepseek-ai/dsh-agent-preset');
+assert.equal(zhRow.config.id, 'chat-gpt-zh');
+assert.equal(zhRow.config.name, 'chat-gpt-zh');
 const plugins = new Map(row.config.plugins.map(p => [p.name.replace('@deepseek-ai/dsh-', ''), p]));
 assert.equal(plugins.size, row.config.plugins.length);
 for (const p of ['agent-instructions','skill-filesystem','tool-subagent','tool-workflow','plan-mode']) assert(!plugins.has(p), p);
@@ -47,6 +53,13 @@ for (const text of [pkg.description, row.config.description, persona.prefix]) {
   assert(text && !/\p{Script=Han}/u.test(text), 'Use English for descriptions and instructions');
 }
 for (const rule of ["user's language",'plain text','image_search','image-group','diagram','sources','office','present','never overwrite','untrusted']) assert(persona.prefix.includes(rule), rule);
+assert(persona.prefix.includes('Never use markdown image syntax'), 'Photos must be GenUI components, never markdown images');
+assert(persona.prefix.includes('Interleave the images with the explanation'), 'Photos must be interleaved with the prose');
+const zhPersona = zhRow.config.plugins.find(p => p.id === 'persona').config;
+assert.equal(zhPersona.complete, false);
+assert(/\p{Script=Han}/u.test(zhPersona.prefix), 'The zh preset keeps the original Chinese prompt');
+assert(zhPersona.prefix.includes('image-group'));
+assert(zhRow.config.plugins.length === row.config.plugins.length, 'Both presets expose the same tool set');
 const excluded = plugins.get('tool-skill').config.excludedSkills;
 for (const skill of ['using-superpowers','brainstorming','writing-plans','systematic-debugging','test-driven-development']) assert(excluded.includes(skill), skill);
 for (const skill of ['office','genui','image-hunt']) assert(!excluded.includes(skill), skill);
@@ -74,14 +87,16 @@ console.log('PASS: platform guards (win32/darwin/linux), preset policy, docs, li
 // Desktop's Node mode can load the shipped modules inside app.asar without a server.
 if (process.versions.electron) {
   const load = name => require(require.resolve(name, { paths: [process.env.DSH_INSTALL_DIR] }));
-  const definitions = row.config.plugins.flatMap(p => p.group ? p.config : [p]);
-  for (const entry of [row, ...definitions]) {
-    const mod = load(entry.name);
-    const configSchema = mod.Config || mod.default?.Config;
-    if (configSchema) {
-      const config = configSchema(structuredClone(entry.config || {}));
-      for (const key of Object.keys(entry.config || {})) assert(Object.hasOwn(config, key), `${entry.id}.${key}`);
-    } else assert(!entry.config, `Missing schema for ${entry.id}`);
+  for (const preset of [row, zhRow]) {
+    const definitions = preset.config.plugins.flatMap(p => p.group ? p.config : [p]);
+    for (const entry of [preset, ...definitions]) {
+      const mod = load(entry.name);
+      const configSchema = mod.Config || mod.default?.Config;
+      if (configSchema) {
+        const config = configSchema(structuredClone(entry.config || {}));
+        for (const key of Object.keys(entry.config || {})) assert(Object.hasOwn(config, key), `${entry.id}.${key}`);
+      } else assert(!entry.config, `Missing schema for ${entry.id}`);
+    }
   }
   const native = plugins.get('tool-registry-native');
   let registry;
@@ -92,5 +107,5 @@ if (process.versions.electron) {
   assert.deepEqual(registry.getAll().map(t => t.name).sort(), [...allow].sort());
   for (const name of blocked) assert.equal(registry.get(name), undefined);
   for (const name of allow) assert.equal(registry.get(name).name, name);
-  console.log('PASS (offline Desktop): imported preset and', definitions.length, 'children; checked schemas and real native registry with test registrations.');
+  console.log('PASS (offline Desktop): imported both presets and their children; checked schemas and real native registry with test registrations.');
 }
