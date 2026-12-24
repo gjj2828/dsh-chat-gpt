@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "chat-gpt · 图文问答",
+    "description": "新建会话时选择 chat-gpt，按需联网、配图、分析附件和生成文档。配图依赖 GenUI 和 dsh-image-hunt；文档处理可调用本机 PowerShell，受会话权限约束。不会更改默认预设或模型。"
+  }
+}

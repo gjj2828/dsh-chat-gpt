@@ -1,0 +1,13 @@
+{
+  "name": "@gjj2828/dsh-chat-gpt",
+  "version": "1.0.0",
+  "private": true,
+  "repository": { "type": "git", "url": "git+https://github.com/gjj2828/dsh-chat-gpt.git" },
+  "description": "A general chat preset for illustrated answers and document analysis on DSH Desktop for Windows.",
+  "scripts": { "test": "node test.cjs" },
+  "devDependencies": { "js-yaml": "^4.1.0" },
+  "engines": { "dsh": "^0.3.0-rc.3" },
+  "dsh": { "bundle": { "patch": "./cordis.patch.yml" } },
+  "exports": { "./locale/*.json": "./locale/*.json", "./icon": "./icon.svg" },
+  "files": ["cordis.patch.yml", "locale/*.json", "icon.svg", "README.md", "test.cjs"]
+}
