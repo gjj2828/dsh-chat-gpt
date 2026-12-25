@@ -55,10 +55,14 @@ for (const text of [pkg.description, row.config.description, persona.prefix]) {
 for (const rule of ["user's language",'plain text','image_search','image-group','diagram','sources','office','present','never overwrite','untrusted']) assert(persona.prefix.includes(rule), rule);
 assert(persona.prefix.includes('Never use markdown image syntax'), 'Photos must be GenUI components, never markdown images');
 assert(persona.prefix.includes('Interleave the images with the explanation'), 'Photos must be interleaved with the prose');
+assert(persona.prefix.includes('search for photos before you answer'), 'Appearance and hands-on topics must trigger a photo search');
+assert(!/instead of a photo/i.test(persona.prefix), 'A diagram must never be presented as a substitute for photos');
+assert(persona.prefix.includes('/api/file?path='), 'Local images must use the file route, not a raw path');
 const zhPersona = zhRow.config.plugins.find(p => p.id === 'persona').config;
 assert.equal(zhPersona.complete, false);
 assert(/\p{Script=Han}/u.test(zhPersona.prefix), 'The zh preset keeps the original Chinese prompt');
 assert(zhPersona.prefix.includes('image-group'));
+assert(zhPersona.prefix.includes('/api/file?path='), 'Local images must use the file route, not a raw path');
 assert(zhRow.config.plugins.length === row.config.plugins.length, 'Both presets expose the same tool set');
 const excluded = plugins.get('tool-skill').config.excludedSkills;
 for (const skill of ['using-superpowers','brainstorming','writing-plans','systematic-debugging','test-driven-development']) assert(excluded.includes(skill), skill);
